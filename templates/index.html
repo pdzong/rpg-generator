@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Character Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f4a261;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-variant: small-caps;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #e9c46a;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #f4a261;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        label {
+            display: block;
+            color: #e9c46a;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #e9c46a;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1a1a2e;
+            font-family: 'Georgia', serif;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #f4a261;
+            box-shadow: 0 0 10px rgba(244, 162, 97, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f4a261 0%, #e76f51 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(231, 111, 81, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 111, 81, 0.6);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #e9c46a;
+            font-size: 1.2em;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .error {
+            background: rgba(231, 76, 60, 0.2);
+            border: 2px solid #e74c3c;
+            color: #ff9999;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .results.active {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .character-info {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #f4a261;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .character-name {
+            font-size: 2.5em;
+            color: #f4a261;
+            margin-bottom: 20px;
+            text-align: center;
+            font-variant: small-caps;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            background: rgba(233, 196, 106, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid rgba(233, 196, 106, 0.3);
+        }
+
+        .stat-label {
+            color: #e9c46a;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #f4a261;
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .description-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #e9c46a;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            border-bottom: 2px solid rgba(233, 196, 106, 0.3);
+            padding-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-content {
+            color: #e0e0e0;
+            line-height: 1.6;
+            text-align: justify;
+        }
+
+        .character-image {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #f4a261;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .character-image img {
+            max-width: 100%;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .spinner {
+            border: 4px solid rgba(233, 196, 106, 0.3);
+            border-top: 4px solid #e9c46a;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tabs-container {
+            margin-bottom: 20px;
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(233, 196, 106, 0.3);
+        }
+
+        .tab-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(233, 196, 106, 0.3);
+            color: #e0e0e0;
+            padding: 12px 24px;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-size: 1em;
+            white-space: nowrap;
+            transition: all 0.3s;
+            position: relative;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .tab-button:hover {
+            background: rgba(233, 196, 106, 0.1);
+            border-color: #e9c46a;
+        }
+
+        .tab-button.active {
+            background: rgba(244, 162, 97, 0.2);
+            border-color: #f4a261;
+            color: #f4a261;
+            font-weight: bold;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-close {
+            margin-left: 10px;
+            color: #e76f51;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        .tab-close:hover {
+            color: #ff4444;
+        }
+
+        .tabs-content {
+            margin-top: 30px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .tab-panel.active {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RPG Character Generator</h1>
+        <p class="subtitle">Forge your legend with the power of imagination</p>
+
+        <div class="input-section">
+            <label for="description">Describe Your Character</label>
+            <textarea
+                id="description"
+                placeholder="e.g., A wise elderly wizard who has spent centuries studying ancient magic..."
+            ></textarea>
+            <button class="btn" onclick="generateCharacter()">Generate Character</button>
+        </div>
+
+        <div class="loading">
+            <div class="spinner"></div>
+            Summoning your character from the realm of imagination...
+        </div>
+
+        <div class="error">
+            <strong>Error:</strong> <span id="error-message"></span>
+        </div>
+
+        <div id="characters-section" style="display: none;">
+            <div class="tabs-container">
+                <div class="tabs-nav" id="tabs-nav"></div>
+            </div>
+            <div class="tabs-content" id="tabs-content"></div>
+        </div>
+    </div>
+
+    <script>
+        let characters = [];
+        let activeTabId = null;
+
+        async function generateCharacter() {
+            const description = document.getElementById('description').value.trim();
+            const loading = document.querySelector('.loading');
+            const error = document.querySelector('.error');
+            const btn = document.querySelector('.btn');
+
+            if (!description) {
+                showError('Please enter a character description');
+                return;
+            }
+
+            // Reset UI
+            loading.classList.add('active');
+            error.classList.remove('active');
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ description })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to generate character');
+                }
+
+                addCharacterTab(data.character, data.image);
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                loading.classList.remove('active');
+                btn.disabled = false;
+            }
+        }
+
+        function addCharacterTab(character, imageBase64) {
+            const tabId = 'char-' + Date.now();
+
+            characters.push({
+                id: tabId,
+                character: character,
+                image: imageBase64
+            });
+
+            // Show the characters section
+            document.getElementById('characters-section').style.display = 'block';
+
+            // Create tab button
+            const tabButton = document.createElement('div');
+            tabButton.className = 'tab-button';
+            tabButton.dataset.tabId = tabId;
+            tabButton.innerHTML = `
+                ${character.name}
+                <span class="tab-close" onclick="closeTab('${tabId}', event)">×</span>
+            `;
+            tabButton.onclick = (e) => {
+                if (!e.target.classList.contains('tab-close')) {
+                    switchTab(tabId);
+                }
+            };
+
+            // Create tab panel
+            const tabPanel = document.createElement('div');
+            tabPanel.className = 'tab-panel';
+            tabPanel.dataset.tabId = tabId;
+            tabPanel.innerHTML = `
+                <div class="character-info">
+                    <h2 class="character-name">${character.name}</h2>
+
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Strength</div>
+                            <div class="stat-value">${character.strength}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Stamina</div>
+                            <div class="stat-value">${character.stamina}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Wisdom</div>
+                            <div class="stat-value">${character.wisdom}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Charisma</div>
+                            <div class="stat-value">${character.charisma}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Agility</div>
+                            <div class="stat-value">${character.agility}</div>
+                        </div>
+                    </div>
+
+                    <div class="description-section">
+                        <h3 class="section-title">Description</h3>
+                        <p class="section-content">${character.description}</p>
+                    </div>
+
+                    <div class="description-section">
+                        <h3 class="section-title">History</h3>
+                        <p class="section-content">${character.history}</p>
+                    </div>
+                </div>
+
+                <div class="character-image">
+                    <img src="data:image/png;base64,${imageBase64}" alt="Character Portrait">
+                </div>
+            `;
+
+            document.getElementById('tabs-nav').appendChild(tabButton);
+            document.getElementById('tabs-content').appendChild(tabPanel);
+
+            switchTab(tabId);
+        }
+
+        function switchTab(tabId) {
+            // Deactivate all tabs
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            // Activate selected tab
+            const button = document.querySelector(`.tab-button[data-tab-id="${tabId}"]`);
+            const panel = document.querySelector(`.tab-panel[data-tab-id="${tabId}"]`);
+
+            if (button && panel) {
+                button.classList.add('active');
+                panel.classList.add('active');
+                activeTabId = tabId;
+            }
+        }
+
+        function closeTab(tabId, event) {
+            event.stopPropagation();
+
+            // Remove from characters array
+            characters = characters.filter(c => c.id !== tabId);
+
+            // Remove tab button and panel
+            const button = document.querySelector(`.tab-button[data-tab-id="${tabId}"]`);
+            const panel = document.querySelector(`.tab-panel[data-tab-id="${tabId}"]`);
+
+            if (button) button.remove();
+            if (panel) panel.remove();
+
+            // If we closed the active tab, switch to another tab
+            if (activeTabId === tabId) {
+                if (characters.length > 0) {
+                    switchTab(characters[characters.length - 1].id);
+                } else {
+                    // Hide the characters section if no characters left
+                    document.getElementById('characters-section').style.display = 'none';
+                    activeTabId = null;
+                }
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.querySelector('.error').classList.add('active');
+        }
+
+        // Allow Enter key to submit (with Shift+Enter for new line)
+        document.getElementById('description').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generateCharacter();
+            }
+        });
+    </script>
+</body>
+</html>

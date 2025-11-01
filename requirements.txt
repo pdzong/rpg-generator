@@ -1,0 +1,4 @@
+openai~=2.6.1
+polyfactory~=2.22.3
+pydantic~=2.12.3
+flask~=3.0.0
